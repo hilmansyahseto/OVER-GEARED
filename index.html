@@ -11,7 +11,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 .brand{font-weight:900;letter-spacing:3px;color:var(--gold)}.tag{font-size:12px;color:#aeb9b8}
 main{max-width:1100px;margin:20px auto;padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}
 .stage{background:#182126;border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 12px 40px #0006}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#273c32;border-radius:5px}
+canvas{display:block;width:100%;height:auto;image-rendering:auto;background:#273c32;border-radius:5px}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 h2{font-size:14px;letter-spacing:1px;color:var(--gold);margin:0 0 12px}
 p,.small{font-size:13px;line-height:1.55;color:#c2cbc6}.stat{display:flex;justify-content:space-between;border-bottom:1px solid #303a40;padding:8px 0;font-size:13px}
@@ -36,7 +36,7 @@ footer{max-width:1100px;margin:0 auto 24px;padding:0 14px;color:#82918f;font-siz
 <section><h2>KONTROL</h2><p>Bergerak dengan keyboard:</p><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div><p>atau tombol panah. Dekati NPC lalu tekan <b>E</b>. Dekati sumber daya lalu tekan <b>F</b> untuk mengumpulkan. Serang monster dengan <b>J</b>, hindari serangan dengan <b>Space</b>.</p><p class="small">Kayu, batu, dan herba akan muncul kembali setelah beberapa saat. Kalahkan Slime untuk memperoleh EXP, Gold, dan Slime Gel.</p></section>
 </aside>
 </main>
-<footer>OVERGEARED is an original game project. Prototype graphics are drawn in code; no third-party game assets are used.</footer>
+<footer>OVERGEARED is an original game project. Prototype visuals combine code-drawn scenery and imported PNG character artwork.</footer>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),status=document.getElementById('status');
@@ -45,7 +45,7 @@ const levelText=document.getElementById('level-text'),xpText=document.getElement
 const inventoryList=document.getElementById('inventory-list'),weaponSlot=document.getElementById('weapon-slot'),armorSlot=document.getElementById('armor-slot'),attackStat=document.getElementById('attack-stat'),defenseStat=document.getElementById('defense-stat');
 const saveStatus=document.getElementById('save-status'),saveButton=document.getElementById('save-button'),resetButton=document.getElementById('reset-button'),SAVE_KEY='overgeared_save_v1';
 const woodText=document.getElementById('wood-text'),stoneText=document.getElementById('stone-text'),herbText=document.getElementById('herb-text'),craftingList=document.getElementById('crafting-list'),questList=document.getElementById('quest-list');
-ctx.imageSmoothingEnabled=false;
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 const W=800,H=500,keys={},player={x:390,y:310,speed:2.25,face:0,step:0,hp:100,maxHp:100,level:1,xp:0,xpNeed:50,gold:0,gel:0,baseAttack:10,baseDefense:0,equippedWeapon:null,equippedArmor:null,inventory:[{id:'rusty_sword',name:'Pedang Karatan',type:'weapon',attack:5,defense:0,qty:1},{id:'leather_vest',name:'Rompi Kulit',type:'armor',attack:0,defense:3,qty:1}],invuln:0,dodgeCd:0,attackCd:0,slash:0};
 const slime={x:710,y:350,hp:45,maxHp:45,alive:true,respawn:0,windup:0,attackCd:1.2,flash:0};
 const questState={active:null,completed:[],herbs:0,slimes:0};
@@ -136,7 +136,7 @@ function drawCharacter(x,y,color,isPlayer=false){
  const frames=moving?heroFrames.walk:heroFrames.idle;
  const sprite=frames[moving?Math.floor(player.step/2)%frames.length:0];
  ctx.fillStyle='#17231c66';ctx.beginPath();ctx.ellipse(x,y+17,13,5,0,0,Math.PI*2);ctx.fill();
- if(sprite)ctx.drawImage(sprite,Math.round(x-26),Math.round(y-61),52,78);
+ if(sprite)ctx.drawImage(sprite,Math.round(x-21),Math.round(y-65),42,82);
 }
 function blocked(x,y){return obstacles.some(o=>x-5<o.x+o.w&&x+5>o.x&&y+4<o.y+o.h&&y+10>o.y)}
 function drawBar(x,y,w,h,pct,bg,fg){rect(x,y,w,h,bg);rect(x,y,w*Math.max(0,Math.min(1,pct)),h,fg)}
