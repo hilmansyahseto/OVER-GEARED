@@ -22,7 +22,7 @@ footer{max-width:1100px;margin:0 auto 24px;padding:0 14px;color:#82918f;font-siz
 </style>
 </head>
 <body>
-<header><div><div class="brand">OVERGEARED</div><div class="tag">THE LIVING WORLD · PROTOTYPE 0.9</div></div><div class="tag">BUILD 0001</div></header>
+<header><div><div class="brand">OVERGEARED</div><div class="tag">THE LIVING WORLD · PROTOTYPE 1.1</div></div><div class="tag">BUILD 0001</div></header>
 <main>
 <section class="stage"><canvas id="game" width="800" height="500" aria-label="Dunia desa Overgeared"></canvas><div id="status">Selamat datang, petualang. Jelajahi desa kecil ini.</div></section>
 <aside>
@@ -91,7 +91,7 @@ function drawGround(){
   // bunga kecil dan batu pinggir jalan
   for(const p of [[70,130],[180,390],[610,130],[735,420],[285,100],[500,205]]){rect(p[0],p[1],3,3,'#f4d47a');rect(p[0]+3,p[1]+2,2,2,'#fff0d0')}
 }
-function drawCharacter(x,y,color,isPlayer=false){
+function drawCharacterFallback(x,y,color,isPlayer=false){
   const bob=isPlayer&&Math.floor(player.step/8)%2===0?-2:0;
   ctx.fillStyle='#17231c66';ctx.beginPath();ctx.ellipse(x,y+15,12,5,0,0,Math.PI*2);ctx.fill();
   // sepatu dan kaki
@@ -107,6 +107,36 @@ function drawCharacter(x,y,color,isPlayer=false){
   ctx.fillStyle=isPlayer?'#202536':'#56392d';ctx.beginPath();ctx.moveTo(x-9,y-17+bob);ctx.lineTo(x-7,y-25+bob);ctx.lineTo(x-1,y-28+bob);ctx.lineTo(x+7,y-24+bob);ctx.lineTo(x+9,y-15+bob);ctx.lineTo(x+3,y-19+bob);ctx.lineTo(x-2,y-16+bob);ctx.lineTo(x-6,y-19+bob);ctx.closePath();ctx.fill();
   rect(x-4,y-16+bob,2,2,'#273b62');rect(x+3,y-16+bob,2,2,'#273b62');
   if(isPlayer){rect(x-9,y-5+bob,3,10,'#d3b56e');rect(x+7,y-5+bob,3,10,'#d3b56e')}
+}
+const heroSheet=new Image();
+const heroFrames={idle:[],walk:[]};
+let heroSpriteReady=false;
+function cutHeroFrame(sx,sy,sw,sh){
+ const c=document.createElement('canvas');c.width=sw;c.height=sh;
+ const g=c.getContext('2d',{willReadFrequently:true});
+ g.drawImage(heroSheet,sx,sy,sw,sh,0,0,sw,sh);
+ const im=g.getImageData(0,0,sw,sh),d=im.data;
+ const seen=new Uint8Array(sw*sh),q=new Int32Array(sw*sh);let a=0,b=0;
+ const add=i=>{if(i>=0&&i<sw*sh&&!seen[i]){seen[i]=1;q[b++]=i}};
+ for(let x=0;x<sw;x++){add(x);add((sh-1)*sw+x)}
+ for(let y=0;y<sh;y++){add(y*sw);add(y*sw+sw-1)}
+ while(a<b){const i=q[a++],p=i*4,r=d[p],v=d[p+1],z=d[p+2];
+ if((r+v+z)/3>175||Math.max(r,v,z)-Math.min(r,v,z)>105)continue;
+ d[p+3]=0;const x=i%sw,y=(i/sw)|0;
+ const ns=[x?i-1:-1,x<sw-1?i+1:-1,y?i-sw:-1,y<sh-1?i+sw:-1];
+ for(const n of ns){if(n<0||seen[n])continue;const k=n*4,dr=d[k]-r,dv=d[k+1]-v,dz=d[k+2]-z;if(dr*dr+dv*dv+dz*dz<1764)add(n)}
+ }g.putImageData(im,0,0);return c;
+}
+heroSheet.onload=()=>{for(let i=0;i<4;i++){heroFrames.idle.push(cutHeroFrame(354+i*72,52,68,132));heroFrames.walk.push(cutHeroFrame(690+i*72,52,68,132))}heroSpriteReady=true};
+heroSheet.onerror=()=>{heroSpriteReady=false};
+heroSheet.src='./Lembar%20Sprite%20Pahlawan%20Pedang%20Anime-1.png';
+function drawCharacter(x,y,color,isPlayer=false){
+ if(!isPlayer||!heroSpriteReady){drawCharacterFallback(x,y,color,isPlayer);return}
+ const moving=!!(keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright);
+ const frames=moving?heroFrames.walk:heroFrames.idle;
+ const sprite=frames[moving?Math.floor(player.step/2)%frames.length:0];
+ ctx.fillStyle='#17231c66';ctx.beginPath();ctx.ellipse(x,y+17,13,5,0,0,Math.PI*2);ctx.fill();
+ if(sprite)ctx.drawImage(sprite,Math.round(x-26),Math.round(y-61),52,78);
 }
 function blocked(x,y){return obstacles.some(o=>x-5<o.x+o.w&&x+5>o.x&&y+4<o.y+o.h&&y+10>o.y)}
 function drawBar(x,y,w,h,pct,bg,fg){rect(x,y,w,h,bg);rect(x,y,w*Math.max(0,Math.min(1,pct)),h,fg)}
