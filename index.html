@@ -127,7 +127,7 @@ function cutHeroFrame(sx,sy,sw,sh){
  for(const n of ns){if(n<0||seen[n])continue;const k=n*4,dr=d[k]-r,dv=d[k+1]-v,dz=d[k+2]-z;if(dr*dr+dv*dv+dz*dz<1764)add(n)}
  }g.putImageData(im,0,0);return c;
 }
-heroSheet.onload=()=>{for(let i=0;i<4;i++){heroFrames.idle.push(cutHeroFrame(354+i*72,52,68,132));heroFrames.walk.push(cutHeroFrame(690+i*72,52,68,132))}heroSpriteReady=true};
+heroSheet.onload=()=>{for(let i=0;i<4;i++){heroFrames.idle.push(cutHeroFrame(354+i*90,52,68,132));heroFrames.walk.push(cutHeroFrame(690+i*90,52,68,132))}heroSpriteReady=true};
 heroSheet.onerror=()=>{heroSpriteReady=false};
 heroSheet.src='./Lembar%20Sprite%20Pahlawan%20Pedang%20Anime-1.png';
 function drawCharacter(x,y,color,isPlayer=false){
