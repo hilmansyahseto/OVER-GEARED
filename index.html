@@ -22,21 +22,22 @@ footer{max-width:1100px;margin:0 auto 24px;padding:0 14px;color:#82918f;font-siz
 </style>
 </head>
 <body>
-<header><div><div class="brand">OVERGEARED</div><div class="tag">THE LIVING WORLD · PROTOTYPE 0.3</div></div><div class="tag">BUILD 0001</div></header>
+<header><div><div class="brand">OVERGEARED</div><div class="tag">THE LIVING WORLD · PROTOTYPE 0.4</div></div><div class="tag">BUILD 0001</div></header>
 <main>
 <section class="stage"><canvas id="game" width="800" height="500" aria-label="Dunia desa Overgeared"></canvas><div id="status">Selamat datang, petualang. Jelajahi desa kecil ini.</div></section>
 <aside>
-<section><h2>STATUS PETUALANG</h2><div class="stat"><span>Nama</span><b>Pengembara</b></div><div class="stat"><span>Level</span><b>1</b></div><div class="stat"><span>HP</span><b id="player-hp-text">100 / 100</b></div><div style="height:9px;background:#3b2525;border-radius:8px;overflow:hidden;margin:7px 0 12px"><div id="player-hp-bar" style="height:100%;width:100%;background:#d75b55;transition:width .15s"></div></div><div class="stat"><span>Lokasi</span><b>Desa Awal</b></div></section>
-<section><h2>KONTROL</h2><p>Bergerak dengan keyboard:</p><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div><p>atau tombol panah. Dekati NPC lalu tekan <b>E</b>. Serang monster dengan <b>J</b>, hindari serangan dengan <b>Space</b>.</p><p class="small">Uji kemampuan bertarung. Dekati Slime di sisi kanan desa, serang, lalu hindari serangan saat lingkaran peringatan muncul.</p></section>
+<section><h2>STATUS PETUALANG</h2><div class="stat"><span>Nama</span><b>Pengembara</b></div><div class="stat"><span>Level</span><b id="level-text">1</b></div><div class="stat"><span>EXP</span><b id="xp-text">0 / 50</b></div><div style="height:8px;background:#303a40;border-radius:8px;overflow:hidden;margin:7px 0 12px"><div id="xp-bar" style="height:100%;width:0%;background:#67a9d1;transition:width .15s"></div></div><div class="stat"><span>Gold</span><b id="gold-text">0 G</b></div><div class="stat"><span>HP</span><b id="player-hp-text">100 / 100</b></div><div style="height:9px;background:#3b2525;border-radius:8px;overflow:hidden;margin:7px 0 12px"><div id="player-hp-bar" style="height:100%;width:100%;background:#d75b55;transition:width .15s"></div></div><div class="stat"><span>Lokasi</span><b>Desa Awal</b></div></section>
+<section><h2>TAS PETUALANG</h2><div class="stat"><span>Slime Gel</span><b id="gel-text">0</b></div><p class="small">Material monster untuk sistem crafting mendatang.</p></section>
+<section><h2>KONTROL</h2><p>Bergerak dengan keyboard:</p><div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div><p>atau tombol panah. Dekati NPC lalu tekan <b>E</b>. Serang monster dengan <b>J</b>, hindari serangan dengan <b>Space</b>.</p><p class="small">Kalahkan Slime untuk memperoleh EXP, Gold, dan Slime Gel. Kumpulkan EXP untuk naik level.</p></section>
 </aside>
 </main>
 <footer>OVERGEARED is an original game project. Prototype graphics are drawn in code; no third-party game assets are used.</footer>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),status=document.getElementById('status');
-const hpText=document.getElementById('player-hp-text'),hpBar=document.getElementById('player-hp-bar');
+const hpText=document.getElementById('player-hp-text'),hpBar=document.getElementById('player-hp-bar');\nconst levelText=document.getElementById('level-text'),xpText=document.getElementById('xp-text'),xpBar=document.getElementById('xp-bar'),goldText=document.getElementById('gold-text'),gelText=document.getElementById('gel-text');
 ctx.imageSmoothingEnabled=false;
-const W=800,H=500,keys={},player={x:390,y:310,speed:2.25,face:0,step:0,hp:100,maxHp:100,invuln:0,dodgeCd:0,attackCd:0,slash:0};
+const W=800,H=500,keys={},player={x:390,y:310,speed:2.25,face:0,step:0,hp:100,maxHp:100,level:1,xp:0,xpNeed:50,gold:0,gel:0,invuln:0,dodgeCd:0,attackCd:0,slash:0};
 const slime={x:710,y:350,hp:45,maxHp:45,alive:true,respawn:0,windup:0,attackCd:1.2,flash:0};
 const dialogue={text:'',until:0};
 const obstacles=[{x:162,y:108,w:161,h:84},{x:487,y:98,w:161,h:91},...[[70,80],[130,110],[690,80],[740,150],[80,390],[700,420],[165,420],[650,220]].map(([x,y])=>({x:x-14,y:y-5,w:28,h:32}))];
@@ -54,8 +55,8 @@ function drawSlime(now){if(!slime.alive)return;const wobble=Math.sin(now/130)*2;
 function draw(now){drawGround();houses.forEach(drawHouse);trees.forEach(t=>drawTree(...t));villagers.forEach(v=>{drawCharacter(v.x,v.y,v.color);ctx.fillStyle='#fff3d6';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(v.name,v.x,v.y-25)});drawSlime(now);if(player.slash>0){const [fx,fy]=faceVector();ctx.strokeStyle='#fff0a6';ctx.lineWidth=7;ctx.beginPath();ctx.arc(player.x+fx*25,player.y-2+fy*25,27,-1.15,1.15);ctx.stroke();ctx.lineWidth=1}if(player.invuln>0&&Math.floor(now/65)%2===0){}else drawCharacter(player.x,player.y,'#4e83a1',true);ctx.fillStyle='#fff3d6';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('DESA AWAL',18,24);ctx.fillStyle='#17231c99';ctx.fillRect(12,452,300,30);ctx.fillStyle='#f4e6c9';ctx.fillText('WASD: GERAK  J: SERANG  SPACE: DODGE  E: BICARA',22,471);if(dialogue.text&&now<dialogue.until){ctx.fillStyle='#17231cee';ctx.fillRect(185,375,430,58);ctx.strokeStyle='#e7bd69';ctx.strokeRect(185,375,430,58);ctx.fillStyle='#fff3d6';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText(dialogue.text,400,409)}}
 function faceVector(){return player.face===0?[0,1]:player.face===1?[1,0]:player.face===2?[0,-1]:[-1,0]}
 function setStatus(t){status.textContent=t}
-function updateHp(){hpText.textContent=player.hp+' / '+player.maxHp;hpBar.style.width=(player.hp/player.maxHp*100)+'%'}
-function tryAttack(){if(player.attackCd>0)return;player.attackCd=.42;player.slash=.18;const [fx,fy]=faceVector(),dx=slime.x-player.x,dy=slime.y-player.y,dist=Math.hypot(dx,dy),dot=dist?((dx/dist)*fx+(dy/dist)*fy):1;if(slime.alive&&dist<76&&dot>.15){slime.hp=Math.max(0,slime.hp-15);slime.flash=.12;setStatus('Serangan kena! Slime kehilangan 15 HP.');if(slime.hp<=0){slime.alive=false;slime.respawn=5;setStatus('Slime dikalahkan! Monster muncul kembali dalam 5 detik.')}}else setStatus('Serangan meleset. Dekati dan hadapkan karakter ke arah Slime.')}
+function updateHp(){hpText.textContent=player.hp+' / '+player.maxHp;hpBar.style.width=(player.hp/player.maxHp*100)+'%'}\nfunction updateProgress(){levelText.textContent=player.level;xpText.textContent=player.xp+' / '+player.xpNeed;xpBar.style.width=(player.xp/player.xpNeed*100)+'%';goldText.textContent=player.gold+' G';gelText.textContent=player.gel}\nfunction rewardSlime(){player.xp+=25;player.gold+=8;player.gel+=1;setStatus('Slime dikalahkan! +25 EXP, +8 Gold, +1 Slime Gel.');while(player.xp>=player.xpNeed){player.xp-=player.xpNeed;player.level++;player.xpNeed=50+(player.level-1)*35;player.maxHp+=10;player.hp=Math.min(player.maxHp,player.hp+25);setStatus('LEVEL UP! Sekarang Level '+player.level+'. Maksimum HP bertambah 10.');updateHp()}updateProgress()}
+function tryAttack(){if(player.attackCd>0)return;player.attackCd=.42;player.slash=.18;const [fx,fy]=faceVector(),dx=slime.x-player.x,dy=slime.y-player.y,dist=Math.hypot(dx,dy),dot=dist?((dx/dist)*fx+(dy/dist)*fy):1;if(slime.alive&&dist<76&&dot>.15){slime.hp=Math.max(0,slime.hp-15);slime.flash=.12;setStatus('Serangan kena! Slime kehilangan 15 HP.');if(slime.hp<=0){slime.alive=false;slime.respawn=5;rewardSlime()}}else setStatus('Serangan meleset. Dekati dan hadapkan karakter ke arah Slime.')}
 function dodge(){if(player.dodgeCd>0)return;player.dodgeCd=1;player.invuln=.32;const [dx,dy]=faceVector();for(let i=0;i<7;i++){const nx=Math.max(18,Math.min(W-18,player.x+dx*13)),ny=Math.max(40,Math.min(H-18,player.y+dy*13));if(blocked(nx,ny))break;player.x=nx;player.y=ny}}
 function update(now,last,dt){let dx=0,dy=0;if(keys.w||keys.arrowup)dy--;if(keys.s||keys.arrowdown)dy++;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;const nx=Math.max(18,Math.min(W-18,player.x+dx*player.speed*dt)),ny=Math.max(40,Math.min(H-18,player.y+dy*player.speed*dt));if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;player.step+=dt;if(Math.abs(dx)>Math.abs(dy))player.face=dx>0?1:3;else player.face=dy>0?0:2}
 player.invuln=Math.max(0,player.invuln-dt/60);player.dodgeCd=Math.max(0,player.dodgeCd-dt/60);player.attackCd=Math.max(0,player.attackCd-dt/60);player.slash=Math.max(0,player.slash-dt/60);
@@ -67,7 +68,7 @@ let last=performance.now();function loop(now){const dt=Math.min(2,(now-last)/16.
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k]){if(k==='j')tryAttack();if(k===' ')dodge();if(k==='e'){const near=villagers.find(v=>Math.hypot(v.x-player.x,v.y-player.y)<42);if(near){const lines={Mira:'Mira: Selamat datang! Desa ini masih kecil, tetapi petualanganmu baru dimulai.',Darin:'Darin: Hati-hati di luar desa. Monster Slime sudah berkeliaran!'};dialogue.text=lines[near.name];dialogue.until=performance.now()+4200}}}keys[k]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(keys).forEach(k=>keys[k]=false)});
-updateHp();requestAnimationFrame(loop);
+updateHp();updateProgress();requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
